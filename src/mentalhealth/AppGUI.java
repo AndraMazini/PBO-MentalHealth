@@ -316,40 +316,6 @@ public class AppGUI extends JFrame {
         regRow.add(lbl("·", FNT_SMALL, TEXT_HINT));
         regRow.add(btnDaftarMhs);
 
-        // Demo hint card
-        JPanel hint = new JPanel();
-        hint.setBackground(new Color(0xFDF8F5));
-        hint.setBorder(BorderFactory.createCompoundBorder(
-            BorderFactory.createLineBorder(BORDER_CLR, 1, true),
-            new EmptyBorder(12, 14, 12, 14)
-        ));
-        hint.setLayout(new BoxLayout(hint, BoxLayout.Y_AXIS));
-        hint.setAlignmentX(Component.LEFT_ALIGNMENT);
-        hint.setMaximumSize(new Dimension(Integer.MAX_VALUE, 100));
-
-        JLabel hTitle = lbl("ℹ  Akun Demo:", new Font("Segoe UI", Font.BOLD, 10), TEXT_SEC);
-        hTitle.setAlignmentX(Component.LEFT_ALIGNMENT);
-        hint.add(hTitle);
-        hint.add(Box.createVerticalStrut(5));
-        String[][] demos = {{"Admin", "admin / admin123", "7C3AED"},
-                            {"Psikolog", "psikolog / psikolog123", "4A7C59"},
-                            {"Mahasiswa", "aliandra / mhs123  (contoh)", "2D4A6B"}};
-        for (String[] d : demos) {
-            JPanel row = new JPanel(new FlowLayout(FlowLayout.LEFT, 5, 0));
-            row.setOpaque(false);
-            row.setAlignmentX(Component.LEFT_ALIGNMENT);
-            JLabel badge = new JLabel(d[0]);
-            badge.setFont(FNT_BADGE);
-            badge.setForeground(Color.decode("#" + d[2]));
-            badge.setOpaque(true);
-            badge.setBackground(new Color(Integer.parseInt(d[2], 16) | 0xFF000000).brighter().brighter());
-            badge.setBorder(new EmptyBorder(1, 5, 1, 5));
-            JLabel desc = lbl(d[1], new Font("Consolas", Font.PLAIN, 10), TEXT_SEC);
-            row.add(badge);
-            row.add(desc);
-            hint.add(row);
-            hint.add(Box.createVerticalStrut(2));
-        }
 
         Runnable doLogin = () -> {
             String user = tfUser.getText().trim().toLowerCase();
@@ -410,7 +376,7 @@ public class AppGUI extends JFrame {
         form.add(Box.createVerticalStrut(6));
         form.add(regRow);
         form.add(Box.createVerticalStrut(18));
-        form.add(hint);
+       
 
         root.add(hero, BorderLayout.NORTH);
         JScrollPane sp = new JScrollPane(form);
@@ -727,43 +693,34 @@ public class AppGUI extends JFrame {
 
         // Header info card
         JPanel infoCard = infoCardPanel("Permintaan Tes Mental dari Mahasiswa",
-            "Mahasiswa yang mengajukan tes mental — masukkan skor untuk memprosesnya.",
+            "Daftar mahasiswa yang mengajukan permintaan tes mental.",
             WARN_LT, new Color(0xF4D03F), WARN);
 
         modelPendingTes = noEditModel("ID Req", "Mahasiswa", "Keluhan / Keterangan", "Status");
         tablePendingTes = mkTable(modelPendingTes);
         tablePendingTes.getColumnModel().getColumn(3).setCellRenderer(statusRenderer());
 
-        JPanel btnRow = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 0));
+        // Panel tombol diletakkan di bawah tabel
+        JPanel btnRow = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 0));
         btnRow.setOpaque(false);
 
-        // Spinner untuk skor ketika approve dari tabel
-        JSpinner approveScore = new JSpinner(new SpinnerNumberModel(75, 0, 100, 1));
-        styleSpinner(approveScore);
-        approveScore.setPreferredSize(new Dimension(80, 32));
+        JButton btnTolak = buildBtn("✕ Tolak Permintaan", DANGER, Color.WHITE);
+        btnTolak.addActionListener(e -> rejectTesMental());
 
-        JLabel scoreLbl = lbl("Skor:", FNT_SMALL, TEXT_SEC);
-        JButton btnProses = buildBtn("✔ Proses & Catat Skor", new Color(0x1A6B35), Color.WHITE);
-        JButton btnTolak  = buildBtn("✕ Tolak Permintaan",    DANGER,              Color.WHITE);
-
-        btnProses.addActionListener(e -> approveTesMental((int) approveScore.getValue()));
-        btnTolak .addActionListener(e -> rejectTesMental());
-
-        btnRow.add(scoreLbl);
-        btnRow.add(approveScore);
-        btnRow.add(btnProses);
         btnRow.add(btnTolak);
 
         JPanel body = new JPanel(new BorderLayout(0, 8));
         body.setOpaque(false);
-        body.add(btnRow, BorderLayout.NORTH);
-        body.add(tableScroll(tablePendingTes, "Daftar Pengajuan Tes Mental dari Mahasiswa"), BorderLayout.CENTER);
+        // Tabel di tengah
+        body.add(tableScroll(tablePendingTes, "Daftar Pengajuan Tes Mental"), BorderLayout.CENTER);
+        // Tombol Tolak sekarang di bawah (South)
+        body.add(btnRow, BorderLayout.SOUTH);
 
         panel.add(infoCard, BorderLayout.NORTH);
-        panel.add(body,     BorderLayout.CENTER);
+        panel.add(body, BorderLayout.CENTER);
         return panel;
     }
-
+    
     // ══════════════════════════════════════════════════════════
     //  TAB — Sesi Konseling (PSIKOLOG)
     // ══════════════════════════════════════════════════════════
